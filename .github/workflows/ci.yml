@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit toolchain
+        run: |
+          curl -fsSL -o /tmp/unix.sh https://cli.moonbitlang.com/install/unix.sh
+          bash /tmp/unix.sh
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check and test
+        run: |
+          moon version --all
+          moon check
+          moon test
+          moon run cmd/main
