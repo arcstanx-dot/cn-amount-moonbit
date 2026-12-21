@@ -58,6 +58,7 @@ pub(all) enum AmountError {
   Overflow
   NegativeNotSupported
 }
+pub fn AmountError::message(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ParseMode {
@@ -72,6 +73,7 @@ pub(all) enum ValidationResult {
   InvalidNumeric(AmountError)
   InvalidUppercase(AmountError)
 }
+pub fn ValidationResult::message(Self) -> String
 
 // Type aliases
 

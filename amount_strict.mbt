@@ -106,6 +106,56 @@ pub(all) enum ValidationResult {
   InvalidUppercase(AmountError)
 }
 
+///|
+/// Human-readable Chinese explanation of an error, for showing to
+/// end users (e.g. in a bid-document checker UI) instead of a raw
+/// enum value. Positions are converted to 1-based character numbers
+/// so they match what a person counts in the original text.
+pub fn AmountError::message(self : AmountError) -> String {
+  fn at(pos : Int32, what : String) -> String {
+    "第\{pos + 1}个字符\{what}"
+  }
+
+  match self {
+    EmptyInput => "金额为空"
+    InvalidCharacter(pos) => at(pos, "不是金额中允许的字符")
+    UnexpectedDigit(pos) =>
+      at(pos, "处数字重复出现，数字后应跟单位")
+    DuplicateUnit(pos) => at(pos, "处单位重复")
+    InvalidUnitOrder(pos) =>
+      at(pos, "处单位顺序不正确，单位应从大到小")
+    InvalidZeroPlacement(pos) =>
+      at(pos, "处“零”的位置不符合财务大写规范")
+    InvalidFraction(pos) => at(pos, "处角/分写法不正确")
+    MissingDigits(pos) => at(pos, "处单位前缺少数字")
+    TrailingContent(pos) => at(pos, "处有多余内容，金额已经完整")
+    Overflow => "金额超出支持范围（须小于壹万亿元）"
+    NegativeNotSupported => "不支持负数金额"
+  }
+}
+
+///|
+/// Human-readable Chinese summary of a `cross_check` outcome.
+/// A mismatch reports the signed difference in yuan
+/// (uppercase minus numeric), formatted exactly from integer cents.
+pub fn ValidationResult::message(self : ValidationResult) -> String {
+  match self {
+    Match => "大小写金额一致"
+    Mismatch(diff_cents) =>
+      if diff_cents > 0L {
+        "大小写金额不一致：大写金额比数字金额多 " +
+        cents_to_numeric_string(diff_cents) +
+        " 元"
+      } else {
+        "大小写金额不一致：大写金额比数字金额少 " +
+        cents_to_numeric_string(-diff_cents) +
+        " 元"
+      }
+    InvalidNumeric(err) => "数字金额无法解析：" + err.message()
+    InvalidUppercase(err) => "大写金额无法解析：" + err.message()
+  }
+}
+
 // ---------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------

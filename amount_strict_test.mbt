@@ -171,3 +171,34 @@ test "normalize canonicalizes compatible input" {
   )
   assert_true(@cn_amount.normalize_uppercase("万万") is Err(_))
 }
+
+///|
+test "error and validation messages are human-readable" {
+  // DuplicateUnit(2) -> 1-based position 3 in the message.
+  assert_true(
+    @cn_amount.AmountError::DuplicateUnit(2).message() ==
+    "第3个字符处单位重复",
+  )
+  assert_true(@cn_amount.AmountError::EmptyInput.message() == "金额为空")
+  assert_true(
+    @cn_amount.AmountError::Overflow.message() ==
+    "金额超出支持范围（须小于壹万亿元）",
+  )
+  assert_true(
+    @cn_amount.ValidationResult::Match.message() == "大小写金额一致",
+  )
+  assert_true(
+    @cn_amount.ValidationResult::Mismatch(1000L).message() ==
+    "大小写金额不一致：大写金额比数字金额多 10.00 元",
+  )
+  assert_true(
+    @cn_amount.ValidationResult::Mismatch(-53L).message() ==
+    "大小写金额不一致：大写金额比数字金额少 0.53 元",
+  )
+  // End to end: a real parse failure surfaces through cross_check.
+  match @cn_amount.cross_check("100.00", "壹佰佰元整") {
+    InvalidUppercase(err) =>
+      assert_true(err.message() == "第3个字符处单位重复")
+    _ => assert_true(false)
+  }
+}

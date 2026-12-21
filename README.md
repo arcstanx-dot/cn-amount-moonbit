@@ -58,7 +58,7 @@ Requires the [MoonBit toolchain](https://www.moonbitlang.com/download).
 
 ```bash
 moon run cmd/main        # runnable example
-moon test                # 32 test cases (see below)
+moon test                # 33 test cases (see below)
 moon check --deny-warn   # type check, zero warnings
 ```
 
@@ -94,7 +94,7 @@ Demo output:
 
 ## Verification
 
-Measured 2026-12-21 with moon 0.1.20261207: 32 test cases, all
+Measured 2026-12-21 with moon 0.1.20261207: 33 test cases, all
 passing on the wasm, wasm-gc, js and native backends. The suite
 includes 669 directed data rows (expected strings from an
 independent Python formatter), 250,000 fixed-seed property
@@ -102,7 +102,9 @@ iterations per run (round-trips + mutation rejection), and 9,227
 differential rows against the TenderGuard-CN Python upstream out
 of 10,000 shared cases (the rest are one documented divergence
 class: upstream rejects the canonical `元零Y分` form). Details and
-reproduction commands: `docs/HACKATHON.md`.
+reproduction commands: `docs/HACKATHON.md`. Usage guide
+(Chinese): `docs/USAGE.md`; runnable bid-check example:
+`moon run examples/bid_check`.
 
 ## 中文说明
 

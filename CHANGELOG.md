@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `AmountError::message()` and `ValidationResult::message()`:
+  human-readable Chinese explanations (1-based character positions,
+  signed mismatch difference in yuan) for UI/log display.
+- Runnable example `examples/bid_check` (bid/contract amount
+  cross-check end to end) and Chinese usage guide `docs/USAGE.md`.
+- Tests: 33 test cases (new message coverage).
+
 ## 0.2.0 — 2026-12-21
 
 - Typed API layer (`amount_strict.mbt`): `Amount` (integer cents),
