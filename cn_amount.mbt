@@ -417,7 +417,11 @@ pub fn parse_numeric_amount_cents(input : String) -> Int64? {
   for i = 0; i < n; i = i + 1 {
     let c = chars[i]
     if c == ',' || c == '，' {
-      if seen_dot || int_digits == 0 {
+      if seen_dot || int_digits == 0 || i == n - 1 {
+        return None
+      }
+      let next = chars[i + 1]
+      if !(next >= '0' && next <= '9') {
         return None
       }
     } else if c == '.' || c == '．' {
@@ -479,9 +483,9 @@ pub fn amounts_text_match(numeric_text : String, cn_text : String) -> Bool {
 /// e.g. `1200053L` -> `"12000.53"`. Negative input keeps its sign.
 pub fn cents_to_numeric_string(cents : Int64) -> String {
   let sign = if cents < 0L { "-" } else { "" }
-  let abs = if cents < 0L { -cents } else { cents }
-  let yuan = abs / 100L
-  let frac = abs % 100L
+  // Divide before negating so Int64::MIN does not overflow.
+  let yuan = if cents < 0L { -(cents / 100L) } else { cents / 100L }
+  let frac = if cents < 0L { -(cents % 100L) } else { cents % 100L }
   let frac_text = if frac < 10L {
     "0" + frac.to_string()
   } else {

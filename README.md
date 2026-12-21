@@ -1,5 +1,7 @@
 # cn_amount — Chinese Financial Uppercase Amounts in MoonBit
 
+[![CI](https://github.com/arcstanx-dot/cn-amount-moonbit/actions/workflows/ci.yml/badge.svg)](https://github.com/arcstanx-dot/cn-amount-moonbit/actions/workflows/ci.yml)
+
 Parse, format and cross-check Chinese financial uppercase amounts
 (人民币大写金额, e.g. `壹佰零陆万肆仟陆佰元整`) in pure MoonBit.
 
@@ -25,6 +27,12 @@ it — with exact integer-cents arithmetic (no floats).
   silent rounding.
 - **Cross-check** the two forms: `amounts_text_match("1,064,600.00",
   "壹佰零陆万肆仟陆佰元整") == true`.
+- **Typed errors**: `parse_uppercase("壹佰佰元整", Strict)` is
+  `Err(DuplicateUnit(2))`, not a bare `None`. Strict mode enforces
+  the formal financial grammar; compatible mode accepts common
+  variants. `cross_check` distinguishes a one-cent mismatch
+  (`Mismatch(1000)` = uppercase 10.00 yuan higher) from a parse
+  failure on either side. Rules: `docs/FINANCIAL_RULES.md`.
 
 Supported range: 0 to just under one trillion yuan (no `兆` unit).
 
@@ -49,9 +57,9 @@ let ok = @cn_amount.amounts_text_match(
 Requires the [MoonBit toolchain](https://www.moonbitlang.com/download).
 
 ```bash
-moon run cmd/main   # runnable example
-moon test           # 9 test cases, incl. round-trip sweep
-moon check          # type check
+moon run cmd/main        # runnable example
+moon test                # 32 test cases (see below)
+moon check --deny-warn   # type check, zero warnings
 ```
 
 Demo output:
@@ -76,6 +84,25 @@ Demo output:
 | `amounts_match(Int64, String) -> Bool` | Cents vs uppercase text |
 | `amounts_text_match(String, String) -> Bool` | Numeric text vs uppercase text |
 | `cents_to_numeric_string(Int64) -> String` | Cents → `"12000.53"` |
+| `parse_uppercase(String, ParseMode) -> Result[Amount, AmountError]` | Uppercase → amount, typed errors |
+| `parse_decimal(String) -> Result[Amount, AmountError]` | Numeric → amount, overflow pre-checked |
+| `format_uppercase(Amount) -> Result[String, AmountError]` | Amount → canonical uppercase |
+| `format_decimal(Amount) -> String` | Amount → `"12000.53"` |
+| `cross_check(String, String) -> ValidationResult` | Match / Mismatch(diff) / invalid side |
+| `normalize_uppercase(String) -> Result[String, AmountError]` | Canonicalize compatible input |
+| `validate_uppercase(String, ParseMode) -> Result[Unit, AmountError]` | Grammar check only |
+
+## Verification
+
+Measured 2026-12-21 with moon 0.1.20261207: 32 test cases, all
+passing on the wasm, wasm-gc, js and native backends. The suite
+includes 669 directed data rows (expected strings from an
+independent Python formatter), 250,000 fixed-seed property
+iterations per run (round-trips + mutation rejection), and 9,227
+differential rows against the TenderGuard-CN Python upstream out
+of 10,000 shared cases (the rest are one documented divergence
+class: upstream rejects the canonical `元零Y分` form). Details and
+reproduction commands: `docs/HACKATHON.md`.
 
 ## 中文说明
 

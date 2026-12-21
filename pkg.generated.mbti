@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "arcstanx-dot/cn_amount"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub fn amounts_match(Int64, String) -> Bool
 
@@ -8,17 +12,66 @@ pub fn amounts_text_match(String, String) -> Bool
 
 pub fn cents_to_numeric_string(Int64) -> String
 
+pub fn cross_check(String, String) -> ValidationResult
+
 pub fn format_cn_amount_cents(Int64) -> String?
+
+pub fn format_decimal(Amount) -> String
+
+pub fn format_uppercase(Amount) -> Result[String, AmountError]
+
+pub fn normalize_uppercase(String) -> Result[String, AmountError]
 
 pub fn parse_cn_amount_cents(String) -> Int64?
 
 pub fn parse_cn_amount_yuan(String) -> Double?
 
+pub fn parse_decimal(String) -> Result[Amount, AmountError]
+
 pub fn parse_numeric_amount_cents(String) -> Int64?
+
+pub fn parse_uppercase(String, ParseMode) -> Result[Amount, AmountError]
+
+pub fn validate_uppercase(String, ParseMode) -> Result[Unit, AmountError]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Amount {
+  cents : Int64
+}
+pub fn Amount::from_cents(Int64) -> Self
+pub fn Amount::to_cents(Self) -> Int64
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AmountError {
+  EmptyInput
+  InvalidCharacter(Int32)
+  UnexpectedDigit(Int32)
+  DuplicateUnit(Int32)
+  InvalidUnitOrder(Int32)
+  InvalidZeroPlacement(Int32)
+  InvalidFraction(Int32)
+  MissingDigits(Int32)
+  TrailingContent(Int32)
+  Overflow
+  NegativeNotSupported
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ParseMode {
+  Strict
+  Compatible
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ValidationResult {
+  Match
+  Mismatch(Int64)
+  InvalidNumeric(AmountError)
+  InvalidUppercase(AmountError)
+}
 
 // Type aliases
 
