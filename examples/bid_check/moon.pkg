@@ -1,0 +1,5 @@
+import {
+  "arcstanx-dot/cn_amount",
+}
+
+pkgtype(kind: "executable")
