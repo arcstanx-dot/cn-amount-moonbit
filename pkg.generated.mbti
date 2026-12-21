@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "arcstanx-dot/cn_amount"
+
+// Values
+pub fn amounts_match(Int64, String) -> Bool
+
+pub fn amounts_text_match(String, String) -> Bool
+
+pub fn cents_to_numeric_string(Int64) -> String
+
+pub fn format_cn_amount_cents(Int64) -> String?
+
+pub fn parse_cn_amount_cents(String) -> Int64?
+
+pub fn parse_cn_amount_yuan(String) -> Double?
+
+pub fn parse_numeric_amount_cents(String) -> Int64?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
